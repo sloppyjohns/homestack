@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeStack — Real Estate Investment Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0E0F11;
+  --surface: #161719;
+  --surface2: #1E2023;
+  --surface3: #252729;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --accent: #C8FF00;
+  --accent2: #00E5B4;
+  --accent3: #FF7A3D;
+  --red: #FF4D4D;
+  --text: #F0F0EE;
+  --muted: #7A7D82;
+  --muted2: #50535A;
+  --font: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* LAYOUT */
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.main{padding:0;overflow:hidden}
+
+/* SIDEBAR */
+.logo{padding:28px 24px 20px;border-bottom:1px solid var(--border)}
+.logo-mark{font-size:22px;font-weight:800;letter-spacing:-0.5px;color:var(--text)}
+.logo-mark span{color:var(--accent)}
+.logo-sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.08em;margin-top:3px}
+.nav{padding:16px 12px;flex:1;overflow-y:auto}
+.nav-section{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--muted2);padding:0 12px;margin:16px 0 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s;border:none;background:none;width:100%;text-align:left;position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--surface3);color:var(--text)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:var(--accent);border-radius:2px}
+.nav-icon{width:16px;height:16px;opacity:.7;flex-shrink:0}
+.nav-badge{margin-left:auto;font-family:var(--mono);font-size:9px;background:rgba(200,255,0,0.15);color:var(--accent);padding:2px 6px;border-radius:4px}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.cta-pill{background:var(--accent);color:#0E0F11;font-size:12px;font-weight:700;padding:10px 16px;border-radius:var(--radius-sm);text-align:center;cursor:pointer;letter-spacing:.02em;border:none;width:100%;transition:opacity .15s}
+.cta-pill:hover{opacity:.85}
+
+/* MAIN */
+.page{display:none;height:100vh;overflow-y:auto;flex-direction:column}
+.page.active{display:flex}
+.page-header{padding:28px 36px 0;flex-shrink:0}
+.page-title{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.page-title span{color:var(--accent)}
+.page-sub{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.page-body{padding:20px 36px 36px;flex:1}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;letter-spacing:0.01em;display:flex;align-items:center;gap:8px}
+.card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* METRICS */
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.metric-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px;text-transform:uppercase}
+.metric-value{font-size:20px;font-weight:700;color:var(--text);line-height:1.1}
+.metric-sub{font-family:var(--mono);font-size:9px;color:var(--muted2);margin-top:3px}
+.metric-value.green{color:var(--accent2)}
+.metric-value.red{color:var(--red)}
+.metric-value.amber{color:var(--accent3)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.form-input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color .15s;width:100%}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--muted2)}
+select.form-input option{background:var(--surface2)}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+.slider-val{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:60px;text-align:right;font-weight:400}
+
+/* SCORES */
+.score-item{margin-bottom:10px}
+.score-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.score-header span:first-child{color:var(--muted)}
+.score-header span:last-child{font-family:var(--mono);color:var(--text);font-weight:400}
+.score-track{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;font-weight:400;letter-spacing:.03em}
+.badge-green{background:rgba(0,229,180,.12);color:var(--accent2);border:1px solid rgba(0,229,180,.2)}
+.badge-red{background:rgba(255,77,77,.12);color:var(--red);border:1px solid rgba(255,77,77,.2)}
+.badge-amber{background:rgba(255,122,61,.12);color:var(--accent3);border:1px solid rgba(255,122,61,.2)}
+.badge-lime{background:rgba(200,255,0,.12);color:var(--accent);border:1px solid rgba(200,255,0,.2)}
+.badge-purple{background:rgba(160,130,255,.12);color:#A082FF;border:1px solid rgba(160,130,255,.2)}
+
+/* VERDICT */
+.verdict{padding:14px 16px;border-radius:var(--radius-sm);font-size:13px;line-height:1.7;margin-bottom:14px;border:1px solid}
+.verdict-yes{background:rgba(0,229,180,.07);border-color:rgba(0,229,180,.2);color:#b0fff0}
+.verdict-no{background:rgba(255,77,77,.07);border-color:rgba(255,77,77,.2);color:#ffcaca}
+.verdict-maybe{background:rgba(255,122,61,.07);border-color:rgba(255,122,61,.2);color:#ffe0cc}
+
+/* PROS/CONS */
+.procon-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.procon-box{background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px}
+.procon-head{font-family:var(--mono);font-size:10px;letter-spacing:.08em;margin-bottom:8px;text-transform:uppercase}
+.procon-head.pro{color:var(--accent2)}
+.procon-head.con{color:var(--red)}
+.procon-list{list-style:none;padding:0}
+.procon-list li{font-size:12px;line-height:1.6;color:var(--muted);padding:2px 0;padding-left:14px;position:relative}
+.procon-list.pro-items li::before{content:'+';position:absolute;left:0;color:var(--accent2);font-weight:600}
+.procon-list.con-items li::before{content:'−';position:absolute;left:0;color:var(--red);font-weight:600}
+
+/* STRATEGY CARDS */
+.strategy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.strategy-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.strategy-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);opacity:0;transition:opacity .2s}
+.strategy-card:hover::after,.strategy-card.active::after{opacity:1}
+.strategy-card.active{border-color:rgba(200,255,0,.25);background:rgba(200,255,0,.04)}
+.strategy-card-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.strategy-card-sub{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* TABS */
+.sub-tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--surface2);padding:4px;border-radius:var(--radius-sm);width:fit-content}
+.sub-tab{padding:6px 14px;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;color:var(--muted);border:none;background:none;transition:all .15s;letter-spacing:.01em}
+.sub-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+/* ADDRESS LOOKUP */
+.address-bar{display:flex;gap:10px;margin-bottom:16px}
+.address-bar input{flex:1}
+.btn-lookup{background:var(--accent);color:#0E0F11;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.btn-lookup:hover{opacity:.85}
+.btn-lookup:disabled{opacity:.5;cursor:not-allowed}
+.lookup-status{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:12px;min-height:16px}
+.lookup-status.loading{color:var(--accent)}
+.lookup-status.success{color:var(--accent2)}
+.lookup-status.error{color:var(--accent3)}
+
+/* PROPERTY PREVIEW */
+.prop-preview{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:none}
+.prop-preview.show{display:block}
+.prop-preview-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.prop-address{font-size:14px;font-weight:700}
+.prop-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.prop-chip{font-family:var(--mono);font-size:10px;background:var(--surface3);border:1px solid var(--border);border-radius:4px;padding:3px 8px;color:var(--muted)}
+
+/* STEPS */
+.step-list{counter-reset:steps}
+.step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.step-n{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--accent);font-weight:400}
+.step-txt{font-size:13px;color:var(--muted);line-height:1.65;padding-top:3px}
+.step-txt strong{color:var(--text);font-weight:600}
+
+/* LOG / STR TIME */
+.log-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:6px}
+.log-header{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.log-entry{padding:6px 0;border-bottom:1px solid var(--border)}
+.log-btn{background:var(--surface3);border:1px solid var(--border2);border-radius:6px;padding:5px 10px;color:var(--muted);font-size:11px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.log-btn:hover{color:var(--text);border-color:var(--border2)}
+.log-btn.danger:hover{color:var(--red);border-color:rgba(255,77,77,.3)}
+.add-entry-form{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
+.progress-ring{width:100px;height:100px;margin:0 auto}
+.reps-summary{display:grid;grid-template-columns:100px 1fr;gap:16px;align-items:center;margin-bottom:14px}
+.reps-pct{text-align:center}
+.reps-pct-num{font-size:28px;font-weight:800;color:var(--accent)}
+.reps-pct-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.08em}
+.reps-bars{flex:1}
+
+/* STR PORTFOLIO */
+.portfolio-prop-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px}
+.portfolio-prop-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.portfolio-prop-name{font-size:14px;font-weight:600}
+.portfolio-chart-wrap{position:relative;height:200px;margin-top:12px}
+
+/* LANDING */
+#page-home .hero{padding:60px 36px 40px;max-width:720px}
+#page-home .hero-eyebrow{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+#page-home .hero-title{font-size:48px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:16px}
+#page-home .hero-title span{color:var(--accent)}
+#page-home .hero-body{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:28px;max-width:540px}
+.tool-launch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:0 36px;max-width:900px}
+.tool-launch-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.tool-launch-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-1px)}
+.tool-launch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .2s}
+.tool-launch-card:hover::before{opacity:0.6}
+.tool-num{font-family:var(--mono);font-size:10px;color:var(--muted2);margin-bottom:10px;letter-spacing:.06em}
+.tool-icon{font-size:24px;margin-bottom:8px}
+.tool-launch-title{font-size:15px;font-weight:700;margin-bottom:6px}
+.tool-launch-sub{font-size:12px;color:var(--muted);line-height:1.55}
+.tool-launch-arrow{position:absolute;bottom:16px;right:16px;color:var(--muted2);font-size:16px;transition:all .2s}
+.tool-launch-card:hover .tool-launch-arrow{color:var(--accent);transform:translate(2px,-2px)}
+
+/* PROFILE SETTINGS */
+.settings-section{margin-bottom:20px}
+.settings-title{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* CHART */
+canvas{display:block}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{height:auto;position:relative;flex-direction:row;flex-wrap:wrap}
+  .page-header,.page-body{padding-left:16px;padding-right:16px}
+  .form-grid{grid-template-columns:1fr}
+  .procon-grid{grid-template-columns:1fr}
+  .tool-launch-grid{grid-template-columns:1fr}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Home<span>Stack</span></div>
+    <div class="logo-sub">RE Investment Suite v1.0</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="gotoPage('home')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10h5v-5h4v5h5V10"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="gotoPage('profile')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      My Profile
+    </button>
+    <div class="nav-section">Tools</div>
+    <button class="nav-item" onclick="gotoPage('analyzer')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+      Property Analyzer
+      <span class="nav-badge">AI</span>
+    </button>
+    <button class="nav-item" onclick="gotoPage('cashflow')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Cash Flow Model
+    </button>
+    <button class="nav-item" onclick="gotoPage('portfolio')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      STR Portfolio
+    </button>
+    <button class="nav-item" onclick="gotoPage('reps')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      REPS Time Log
+    </button>
+    <button class="nav-item" onclick="gotoPage('strategy')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Strategy Compare
+    </button>
+    <div class="nav-section">Planning</div>
+    <button class="nav-item" onclick="gotoPage('relocation')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+      Relocate vs Stay
+    </button>
+    <button class="nav-item" onclick="gotoPage('actionplan')">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Action Plan
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="cta-pill" onclick="exportData()">Export Report PDF</button>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">Real Estate Investment Suite</div>
+    <div class="hero-title">Smart analysis for<br><span>every deal</span></div>
+    <div class="hero-body">Analyze properties, model cash flow, track REPS hours, and compare investment strategies — all in one place. Built for serious real estate investors with high income and complex deal structures.</div>
+  </div>
+  <div class="tool-launch-grid">
+    <div class="tool-launch-card" onclick="gotoPage('analyzer')">
+      <div class="tool-num">01</div>
+      <div class="tool-icon">🔍</div>
+      <div class="tool-launch-title">Property Analyzer</div>
+      <div class="tool-launch-sub">Paste a Zillow address, set your investment criteria, and get a full AI-powered fit score with pros, cons, and recommendation.</div>
+      <div class="tool-launch-arrow">↗</div>
+    </div>
+    <div class="tool-launch-card" onclick="gotoPage('cashflow')">
+      <div class="tool-num">02</div>
+      <div class="tool-icon">📊</div>
+      <div class="tool-launch-title">Cash Flow Model</div>
+      <div class="tool-launch-sub">Model STR, LTR, and live-in scenarios side by side. Includes rental arbitrage from existing properties.</div>
+      <div class="tool-launch-arrow">↗</div>
+    </div>
+    <div class="tool-launch-card" onclick="gotoPage('portfolio')">
+      <div class="tool-num">03</div>
+      <div class="tool-icon">🏘️</div>
+      <div class="tool-launch-title">STR Portfolio</div>
+      <div class="tool-launch-sub">Track all your short-term rentals. Monthly revenue, occupancy, net profit, and cost segregation basis per property.</div>
+      <div class="tool-launch-arrow">↗</div>
+    </div>
+    <div class="tool-launch-card" onclick="gotoPage('reps')">
+      <div class="tool-num">04</div>
+      <div class="tool-icon">⏱️</div>
+      <div class="tool-launch-title">REPS Time Log</div>
+      <div class="tool-launch-sub">Track spouse or self participation hours for IRS Real Estate Professional Status qualification. Shows progress to 750-hour threshold.</div>
+      <div class="tool-launch-arrow">↗</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-profile" class="page">
+  <div class="page-header">
+    <div class="page-title">My <span>Profile</span></div>
+    <div class="page-sub">// Your criteria shape every analysis</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Personal situation</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Your name</div><input class="form-input" id="pf-name" placeholder="First name" value="" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Current city / zip</div><input class="form-input" id="pf-city" placeholder="Folsom, CA 95630" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Number of children</div><input class="form-input" type="number" id="pf-kids" value="4" min="0" max="12" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Children ages (comma separated)</div><input class="form-input" id="pf-ages" placeholder="e.g. 3,7,12,16" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Homeschooling?</div>
+          <select class="form-input" id="pf-hs" onchange="saveProfile()">
+            <option value="none">No</option>
+            <option value="some" selected>Some children</option>
+            <option value="all">All children</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">School district priority</div>
+          <select class="form-input" id="pf-school-priority" onchange="saveProfile()">
+            <option value="high" selected>High — older kids must stay in district</option>
+            <option value="med">Medium — preferred but flexible</option>
+            <option value="low">Low — homeschooling all</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Financial profile</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Monthly gross income ($)</div><input class="form-input" type="number" id="pf-income" value="18000" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Down payment available ($)</div><input class="form-input" type="number" id="pf-dp" value="100000" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Max purchase price ($)</div><input class="form-input" type="number" id="pf-maxprice" value="850000" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Existing property mortgage ($/mo)</div><input class="form-input" type="number" id="pf-existmort" value="2500" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Existing property est. rent ($/mo)</div><input class="form-input" type="number" id="pf-existrent" value="3400" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Interest rate environment</div>
+          <select class="form-input" id="pf-rate" onchange="saveProfile()">
+            <option value="6.5">6.5% (current estimate)</option>
+            <option value="6.75" selected>6.75%</option>
+            <option value="7.0">7.0%</option>
+            <option value="7.25">7.25%</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Investment priorities</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Primary investment goal</div>
+          <select class="form-input" id="pf-goal" onchange="saveProfile()">
+            <option value="forever">Forever home + homestead lifestyle</option>
+            <option value="cashflow">Maximum cash flow</option>
+            <option value="tax">Tax offset (cost seg / REPS)</option>
+            <option value="equity">Equity building + appreciation</option>
+            <option value="mixed" selected>Mixed — all of the above</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Min acreage needed</div>
+          <select class="form-input" id="pf-acres" onchange="saveProfile()">
+            <option value="0.5">0.5+ acres</option>
+            <option value="1" selected>1+ acres</option>
+            <option value="2">2+ acres</option>
+            <option value="5">5+ acres</option>
+            <option value="10">10+ acres</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Min bedrooms</div>
+          <select class="form-input" id="pf-beds" onchange="saveProfile()">
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Work situation</div>
+          <select class="form-input" id="pf-work" onchange="saveProfile()">
+            <option value="office" selected>Office — commute matters</option>
+            <option value="hybrid">Hybrid (2–3 days/wk)</option>
+            <option value="remote">Fully remote</option>
+            <option value="transitioning">Considering job change</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Current work address / city</div><input class="form-input" id="pf-work-addr" placeholder="e.g. Intuit, Folsom CA" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Max commute tolerance (mi)</div><input class="form-input" type="number" id="pf-maxcommute" value="25" oninput="saveProfile()"></div>
+        <div class="form-group"><div class="form-label">Wildfire risk tolerance</div>
+          <select class="form-input" id="pf-fire" onchange="saveProfile()">
+            <option value="low">Low only</option>
+            <option value="mod" selected>Moderate acceptable</option>
+            <option value="high">High acceptable (priced in)</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">ADU / parcel split importance</div>
+          <select class="form-input" id="pf-adu" onchange="saveProfile()">
+            <option value="required">Required</option>
+            <option value="preferred" selected>Preferred</option>
+            <option value="nice">Nice to have</option>
+            <option value="notimportant">Not important</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Integrations</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <div class="form-label">RapidAPI key — Zillow auto-fill</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="form-input" id="rapidapi-key" placeholder="Paste your RapidAPI key here" style="flex:1" oninput="saveApiKey()">
+            <button class="btn-lookup" style="white-space:nowrap;background:var(--surface3);color:var(--accent);border:1px solid rgba(200,255,0,.25);flex-shrink:0" onclick="testApiKey()">Test key →</button>
+          </div>
+          <div id="api-key-status" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:7px;line-height:1.6">
+            Enables auto-fill of price, beds, baths, sqft, and lot size when you paste a Zillow URL in the Property Analyzer. Free tier on RapidAPI — no credit card required. Key is stored only in your browser.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYZER -->
+<div id="page-analyzer" class="page">
+  <div class="page-header">
+    <div class="page-title">Property <span>Analyzer</span></div>
+    <div class="page-sub">// Paste a Zillow URL — price, beds, baths, sqft, and lot size auto-fill from the listing</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Property lookup
+        <span id="api-pill" style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer" onclick="gotoPage('profile')"></span>
+      </div>
+      <div class="address-bar">
+        <input class="form-input" id="zillow-input" placeholder="Paste Zillow listing URL or type address" style="flex:1">
+        <button class="btn-lookup" id="lookup-btn" onclick="lookupProperty()">Analyze →</button>
+      </div>
+      <div class="lookup-status" id="lookup-status"></div>
+      <div class="prop-preview" id="prop-preview">
+        <div class="prop-preview-header">
+          <div>
+            <div class="prop-address" id="prop-addr-display"></div>
+            <div class="prop-meta" id="prop-meta-chips"></div>
+          </div>
+          <span class="badge badge-lime" id="prop-source-badge">User Input</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Property details — auto-filled from listing, adjust as needed</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Purchase price ($)</div>
+          <div class="slider-row"><input type="range" id="a-price" min="300000" max="1500000" step="5000" value="750000" oninput="runAnalysis()"><span class="slider-val" id="a-price-v">$750K</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Down payment ($)</div>
+          <div class="slider-row"><input type="range" id="a-dp" min="20000" max="400000" step="5000" value="100000" oninput="runAnalysis()"><span class="slider-val" id="a-dp-v">$100K</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Sq footage</div>
+          <div class="slider-row"><input type="range" id="a-sqft" min="800" max="6000" step="100" value="2200" oninput="runAnalysis()"><span class="slider-val" id="a-sqft-v">2,200</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Lot / acreage</div>
+          <div class="slider-row"><input type="range" id="a-acres" min="0.1" max="25" step="0.1" value="1.0" oninput="runAnalysis()"><span class="slider-val" id="a-acres-v">1.0 ac</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Bedrooms</div>
+          <select class="form-input" id="a-beds" onchange="runAnalysis()"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6+</option></select>
+        </div>
+        <div class="form-group"><div class="form-label">Bathrooms</div>
+          <select class="form-input" id="a-baths" onchange="runAnalysis()"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select>
+        </div>
+        <div class="form-group"><div class="form-label">School district (1–10)</div>
+          <div class="slider-row"><input type="range" id="a-school" min="1" max="10" step="1" value="7" oninput="runAnalysis()"><span class="slider-val" id="a-school-v">7/10</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Distance to work (mi)</div>
+          <div class="slider-row"><input type="range" id="a-dist" min="1" max="80" step="1" value="10" oninput="runAnalysis()"><span class="slider-val" id="a-dist-v">10 mi</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Property condition</div>
+          <select class="form-input" id="a-cond" onchange="runAnalysis()">
+            <option value="turnkey">Turnkey / move-in ready</option>
+            <option value="minor">Minor cosmetic work</option>
+            <option value="fixer">Fixer — significant reno</option>
+            <option value="distressed">Distressed / liens</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Zoning</div>
+          <select class="form-input" id="a-zone" onchange="runAnalysis()">
+            <option value="res">Residential</option>
+            <option value="ar2" selected>AR-2 / Rural Residential</option>
+            <option value="re">RE / Rural Estate</option>
+            <option value="ag">Agricultural</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">ADU / parcel split</div>
+          <select class="form-input" id="a-adu" onchange="runAnalysis()">
+            <option value="none">None</option>
+            <option value="adu">ADU possible</option>
+            <option value="split" selected>Parcel split possible</option>
+            <option value="both">Both possible</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Wildfire risk</div>
+          <select class="form-input" id="a-fire" onchange="runAnalysis()">
+            <option value="low">Low</option>
+            <option value="mod" selected>Moderate</option>
+            <option value="high">High — SRA/VHFSZ</option>
+          </select>
+        </div>
+        <div class="form-group full"><div class="form-label">Primary intended use</div>
+          <div class="strategy-grid" id="use-grid-analyzer" style="margin-top:8px">
+            <div class="strategy-card active" onclick="setUse('forever',this)"><div class="strategy-card-title">Forever home</div><div class="strategy-card-sub">Move in, homestead, space for family</div></div>
+            <div class="strategy-card" onclick="setUse('str',this)"><div class="strategy-card-title">STR + cost seg</div><div class="strategy-card-sub">Airbnb income + tax offset</div></div>
+            <div class="strategy-card" onclick="setUse('ltr',this)"><div class="strategy-card-title">Long-term rental</div><div class="strategy-card-sub">Cash flow, keep current home</div></div>
+            <div class="strategy-card" onclick="setUse('hack',this)"><div class="strategy-card-title">House hack / ADU</div><div class="strategy-card-sub">Live in + rent ADU or unit</div></div>
+            <div class="strategy-card" onclick="setUse('ranch',this)"><div class="strategy-card-title">Ranch / homestead</div><div class="strategy-card-sub">Animals, garden, family compound</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="results-card">
+      <div class="card-title"><span class="dot"></span> Analysis results <span id="overall-score-badge" class="badge badge-lime" style="margin-left:8px"></span></div>
+      <div id="score-bars-container"></div>
+      <div id="verdict-container"></div>
+      <div class="procon-grid">
+        <div class="procon-box">
+          <div class="procon-head pro">Strengths</div>
+          <ul class="procon-list pro-items" id="pros-container"></ul>
+        </div>
+        <div class="procon-box">
+          <div class="procon-head con">Red flags</div>
+          <ul class="procon-list con-items" id="cons-container"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CASH FLOW -->
+<div id="page-cashflow" class="page">
+  <div class="page-header">
+    <div class="page-title">Cash Flow <span>Model</span></div>
+    <div class="page-sub">// Model all scenarios for any property</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Your current situation</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Monthly gross income ($)</div><input class="form-input" type="number" id="cf-income" value="18000" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Monthly living expenses ($)</div><input class="form-input" type="number" id="cf-expenses" value="6000" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Existing property mortgage ($)</div><input class="form-input" type="number" id="cf-exist-mort" value="2500" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Existing property rental income ($)</div><input class="form-input" type="number" id="cf-exist-rent" value="3400" oninput="calcCashFlow()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> New property assumptions</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Purchase price ($)</div><input class="form-input" type="number" id="cf-price" value="750000" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Down payment ($)</div><input class="form-input" type="number" id="cf-dp" value="100000" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Interest rate (%)</div><input class="form-input" type="number" id="cf-rate" value="6.75" step="0.125" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Property tax rate (%/yr)</div><input class="form-input" type="number" id="cf-tax" value="1.2" step="0.1" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Insurance + HOA ($/mo)</div><input class="form-input" type="number" id="cf-ins" value="300" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">Maintenance / capex reserve ($/mo)</div><input class="form-input" type="number" id="cf-capex" value="400" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">STR nightly rate ($)</div><input class="form-input" type="number" id="cf-nightly" value="250" oninput="calcCashFlow()"></div>
+        <div class="form-group"><div class="form-label">STR occupancy</div>
+          <div class="slider-row"><input type="range" id="cf-occ" min="30" max="85" step="1" value="60" oninput="calcCashFlow()"><span class="slider-val" id="cf-occ-v">60%</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">STR mgmt fee (%)</div>
+          <div class="slider-row"><input type="range" id="cf-mgmt" min="0" max="30" step="1" value="20" oninput="calcCashFlow()"><span class="slider-val" id="cf-mgmt-v">20%</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">LTR monthly rent ($)</div><input class="form-input" type="number" id="cf-ltr" value="3200" oninput="calcCashFlow()"></div>
+      </div>
+    </div>
+    <div class="metric-row" id="cf-metrics"></div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Monthly net position by scenario</div>
+      <div style="position:relative;height:240px"><canvas id="cfBarChart" role="img" aria-label="Bar chart comparing monthly cash flow across 3 scenarios">Cash flow scenarios chart</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> 5-year cumulative equity projection</div>
+      <div style="position:relative;height:200px"><canvas id="cfEquityChart" role="img" aria-label="Line chart of equity growth over 5 years">Equity growth chart</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- STR PORTFOLIO -->
+<div id="page-portfolio" class="page">
+  <div class="page-header">
+    <div class="page-title">STR <span>Portfolio</span></div>
+    <div class="page-sub">// Track all short-term rentals in one view</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Add property</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Property name / address</div><input class="form-input" id="str-name" placeholder="e.g. Folsom Farmhouse"></div>
+        <div class="form-group"><div class="form-label">Purchase price ($)</div><input class="form-input" type="number" id="str-pp" value="750000"></div>
+        <div class="form-group"><div class="form-label">Monthly mortgage ($)</div><input class="form-input" type="number" id="str-mort" value="4200"></div>
+        <div class="form-group"><div class="form-label">Nightly rate ($)</div><input class="form-input" type="number" id="str-rate" value="250"></div>
+        <div class="form-group"><div class="form-label">Avg occupancy (%)</div><input class="form-input" type="number" id="str-occ-input" value="62" min="0" max="100"></div>
+        <div class="form-group"><div class="form-label">Platform fees + mgmt (%)</div><input class="form-input" type="number" id="str-fees" value="23" min="0" max="40"></div>
+        <div class="form-group"><div class="form-label">Utilities + supplies ($/mo)</div><input class="form-input" type="number" id="str-utils" value="400"></div>
+        <div class="form-group"><div class="form-label">Purchase year</div><input class="form-input" type="number" id="str-year" value="2025" min="2000" max="2030"></div>
+      </div>
+      <button class="btn-lookup" style="margin-top:12px" onclick="addStrProperty()">Add to Portfolio</button>
+    </div>
+    <div id="str-portfolio-list"></div>
+    <div class="metric-row" id="str-totals"></div>
+  </div>
+</div>
+
+<!-- REPS TIME LOG -->
+<div id="page-reps" class="page">
+  <div class="page-header">
+    <div class="page-title">REPS <span>Time Log</span></div>
+    <div class="page-sub">// IRS Real Estate Professional Status — 750hr threshold tracker</div>
+  </div>
+  <div class="page-body">
+    <div class="reps-summary card">
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center">
+        <div class="reps-pct">
+          <div class="reps-pct-num" id="reps-pct-display">0%</div>
+          <div class="reps-pct-label">of 750 hrs</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted2);margin-top:2px" id="reps-hrs-display">0 / 750 hrs</div>
+        </div>
+        <div>
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">750-HOUR THRESHOLD</span>
+              <span class="badge" id="reps-status-badge">Not qualified</span>
+            </div>
+            <div class="score-track"><div class="score-fill" id="reps-750-bar" style="width:0%;background:var(--accent)"></div></div>
+          </div>
+          <div style="margin-bottom:0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">MORE-THAN-ANY-OTHER TEST</span>
+              <span class="badge" id="reps-other-badge">—</span>
+            </div>
+            <div class="score-track"><div class="score-fill" id="reps-other-bar" style="width:50%;background:var(--accent2)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Log activity</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Date</div><input class="form-input" type="date" id="reps-date"></div>
+        <div class="form-group"><div class="form-label">Activity type</div>
+          <select class="form-input" id="reps-activity">
+            <option>Property management</option>
+            <option>Guest communication</option>
+            <option>Maintenance coordination</option>
+            <option>Cleaning oversight</option>
+            <option>Listing management</option>
+            <option>Bookkeeping / accounting</option>
+            <option>Property research / due diligence</option>
+            <option>Contractor coordination</option>
+            <option>STR supplies / setup</option>
+            <option>Other real estate activity</option>
+          </select>
+        </div>
+        <div class="form-group"><div class="form-label">Property / description</div><input class="form-input" id="reps-prop" placeholder="e.g. Folsom STR"></div>
+        <div class="form-group"><div class="form-label">Hours</div><input class="form-input" type="number" id="reps-hours" value="2" step="0.5" min="0.5" max="24"></div>
+      </div>
+      <button class="btn-lookup" style="margin-top:10px" onclick="addRepsEntry()">Log Hours</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Activity log</div>
+      <div class="log-grid log-header">
+        <span>Activity</span><span>Property</span><span>Date</span><span>Hours</span><span></span>
+      </div>
+      <div id="reps-log-entries"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Hours by month</div>
+      <div style="position:relative;height:160px"><canvas id="repsChart" role="img" aria-label="Bar chart of REPS hours by month">REPS hours chart</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- STRATEGY COMPARE -->
+<div id="page-strategy" class="page">
+  <div class="page-header">
+    <div class="page-title">Strategy <span>Compare</span></div>
+    <div class="page-sub">// Head-to-head analysis of your investment paths</div>
+  </div>
+  <div class="page-body">
+    <div id="strategy-cards-container"></div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Tax efficiency breakdown</div>
+      <div style="position:relative;height:220px"><canvas id="taxChart" role="img" aria-label="Comparison of estimated tax savings by strategy">Tax chart</canvas></div>
+    </div>
+    <div class="card" style="background:rgba(200,255,0,.04);border-color:rgba(200,255,0,.15)">
+      <div class="card-title"><span class="dot"></span> Cost segregation opportunity</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">At a $750K purchase price with ~25% land value, you have a <strong style="color:var(--text)">$562K depreciable basis</strong>. A cost segregation study front-loads 30–50% of that into 5/7/15-year property classes. <strong style="color:var(--accent)">Year 1 paper loss: $80K–$140K</strong> — directly offsetting W-2 income if you qualify for REPS or material participation. At a 37% marginal rate, that's $30K–$52K in actual tax savings year one. Typical cost seg study: $3,000–$8,000 — an easy ROI.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RELOCATE -->
+<div id="page-relocation" class="page">
+  <div class="page-header">
+    <div class="page-title">Relocate <span>vs Stay</span></div>
+    <div class="page-sub">// Model the financial and lifestyle impact of any relocation scenario</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Commute & work parameters</div>
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Current commute (mi)</div>
+          <div class="slider-row"><input type="range" id="r-cur" min="0" max="40" step="1" value="6" oninput="calcReloc()"><span class="slider-val" id="r-cur-v">6 mi</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Days/week in office</div>
+          <div class="slider-row"><input type="range" id="r-days" min="0" max="5" step="1" value="3" oninput="calcReloc()"><span class="slider-val" id="r-days-v">3 days</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">New home distance from work (mi)</div>
+          <div class="slider-row"><input type="range" id="r-new" min="1" max="80" step="1" value="20" oninput="calcReloc()"><span class="slider-val" id="r-new-v">20 mi</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">Estimated salary increase if relocating ($)</div>
+          <div class="slider-row"><input type="range" id="r-sal" min="0" max="100000" step="5000" value="20000" oninput="calcReloc()"><span class="slider-val" id="r-sal-v">$20K</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">COL index (current city = 100)</div>
+          <div class="slider-row"><input type="range" id="r-col" min="70" max="200" step="5" value="100" oninput="calcReloc()"><span class="slider-val" id="r-col-v">100</span></div>
+        </div>
+        <div class="form-group"><div class="form-label">New city COL index</div>
+          <div class="slider-row"><input type="range" id="r-col-new" min="70" max="200" step="5" value="165" oninput="calcReloc()"><span class="slider-val" id="r-col-new-v">165</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="metric-row" id="reloc-metrics"></div>
+    <div id="reloc-analysis-box" class="card"></div>
+  </div>
+</div>
+
+<!-- ACTION PLAN -->
+<div id="page-actionplan" class="page">
+  <div class="page-header">
+    <div class="page-title">Action <span>Plan</span></div>
+    <div class="page-sub">// Your prioritized next steps</div>
+  </div>
+  <div class="page-body">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Immediate (next 30 days)</div>
+      <div class="step-list" id="steps-immediate"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Due diligence checklist</div>
+      <div class="step-list" id="steps-dd"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Financial structure</div>
+      <div class="step-list" id="steps-finance"></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────
+let useType = 'forever';
+let strProperties = JSON.parse(localStorage.getItem('hs-str-props') || '[]');
+let repsEntries = JSON.parse(localStorage.getItem('hs-reps-entries') || '[]');
+let cfChartInst = null, equityChartInst = null, repsChartInst = null, taxChartInst = null;
+
+// ─── NAV ─────────────────────────────────────────
+function gotoPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  if(id==='cashflow') { setTimeout(calcCashFlow,50); }
+  if(id==='strategy') { buildStrategyCards(); buildTaxChart(); }
+  if(id==='relocation') { calcReloc(); }
+  if(id==='actionplan') { buildActionPlan(); }
+  if(id==='portfolio') { renderPortfolio(); }
+  if(id==='reps') { renderReps(); }
+  if(id==='analyzer') { runAnalysis(); }
+}
+
+// ─── PROFILE ─────────────────────────────────────
+function saveProfile() {
+  const fields = ['pf-name','pf-city','pf-kids','pf-ages','pf-hs','pf-school-priority','pf-income','pf-dp','pf-maxprice','pf-existmort','pf-existrent','pf-rate','pf-goal','pf-acres','pf-beds','pf-work','pf-work-addr','pf-maxcommute','pf-fire','pf-adu'];
+  const profile = {};
+  fields.forEach(f => { const el = document.getElementById(f); if(el) profile[f] = el.value; });
+  localStorage.setItem('hs-profile', JSON.stringify(profile));
+}
+function loadProfile() {
+  const saved = JSON.parse(localStorage.getItem('hs-profile') || '{}');
+  Object.entries(saved).forEach(([k,v]) => { const el = document.getElementById(k); if(el) el.value = v; });
+}
+
+// ─── UTILS ───────────────────────────────────────
+function fmt(n){ return '$'+Math.round(n).toLocaleString(); }
+function fmtK(n){ return n>=1000000 ? '$'+(n/1000000).toFixed(1)+'M' : n>=1000 ? '$'+Math.round(n/1000)+'K' : '$'+Math.round(n); }
+function calcPITI(price, dp, rate, taxRate, ins) {
+  const loan = price - dp;
+  const r = rate / 100 / 12;
+  const pi = r===0 ? loan/360 : loan * r / (1 - Math.pow(1+r, -360));
+  const tax = price * (taxRate/100) / 12;
+  return { pi: Math.round(pi), tax: Math.round(tax), total: Math.round(pi + tax + ins) };
+}
+
+// ── Quick Entry Modal — fallback when API returns nothing ──
+function showQuickEntry(address) {
+  const existing = document.getElementById('quick-entry-modal');
+  if(existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.id = 'quick-entry-modal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:9999;display:flex;align-items:center;justify-content:center';
+  const inp = (id, label, type, placeholder, step='') => `
+    <div><div style="font-family:'DM Mono',monospace;font-size:10px;color:#7A7D82;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">${label}</div>
+    <input id="${id}" type="${type}" ${step?`step="${step}"`:''}
+      style="width:100%;background:#252729;border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:9px 12px;color:#F0F0EE;font-size:13px;outline:none"
+      placeholder="${placeholder}"></div>`;
+  modal.innerHTML = `
+    <div style="background:#1E2023;border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:28px 32px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:16px;font-weight:700;color:#F0F0EE">Enter listing details</div>
+        <button onclick="document.getElementById('quick-entry-modal').remove()" style="background:none;border:none;color:#7A7D82;font-size:20px;cursor:pointer">×</button>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:#7A7D82;margin-bottom:16px;line-height:1.6">
+        Open the Zillow listing in another tab and copy these 6 values — takes about 30 seconds.
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#7A7D82;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Address</div>
+        <input id="qe-address" style="width:100%;background:#252729;border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:9px 12px;color:#F0F0EE;font-size:13px;outline:none;margin-bottom:4px" value="${address}" placeholder="123 Main St, Folsom CA 95630">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        ${inp('qe-price','List price ($)','number','e.g. 1100000')}
+        ${inp('qe-sqft','Sq ft','number','e.g. 2700')}
+        ${inp('qe-beds','Bedrooms','number','e.g. 4')}
+        ${inp('qe-baths','Bathrooms','number','e.g. 4','0.5')}
+        ${inp('qe-acres','Lot size (acres)','number','e.g. 1.5','0.1')}
+        ${inp('qe-year','Year built','number','e.g. 1998')}
+      </div>
+      <button onclick="applyQuickEntry()" style="width:100%;background:#C8FF00;color:#0E0F11;border:none;border-radius:8px;padding:11px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer">
+        Apply & Analyze →
+      </button>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function applyQuickEntry() {
+  const g = id => document.getElementById(id)?.value;
+  const data = {
+    address:   g('qe-address') || '',
+    price:     parseFloat(g('qe-price')) || null,
+    sqft:      parseFloat(g('qe-sqft')) || null,
+    bedrooms:  parseFloat(g('qe-beds')) || null,
+    bathrooms: parseFloat(g('qe-baths')) || null,
+    lotAcres:  parseFloat(g('qe-acres')) || null,
+    yearBuilt: parseFloat(g('qe-year')) || null,
+  };
+  document.getElementById('quick-entry-modal').remove();
+  populateFromData(data, data.address);
+  setStatus('success', `✓ Applied — ${data.address || 'details set'}`);
+  document.getElementById('prop-source-badge').textContent = 'Manual';
+  showPropPreview();
+  runAnalysis();
+}
+function saveApiKey() {
+  const key = document.getElementById('rapidapi-key').value.trim();
+  localStorage.setItem('hs-rapidapi-key', key);
+  updateApiKeyStatus(key);
+}
+
+function loadApiKey() {
+  const key = localStorage.getItem('hs-rapidapi-key') || '';
+  const el = document.getElementById('rapidapi-key');
+  if(el) { el.value = key; updateApiKeyStatus(key); }
+}
+
+function updateApiKeyStatus(key) {
+  const statusEl = document.getElementById('api-key-status');
+  const pillEl   = document.getElementById('api-pill');
+  if(key && key.length > 20) {
+    if(statusEl) statusEl.innerHTML = '<span style="color:var(--accent2)">✓ API key saved — Zillow URLs will auto-fill property details in the analyzer</span>';
+    if(pillEl)   { pillEl.textContent = '✓ Zillow connected'; pillEl.className = 'badge badge-green'; }
+  } else {
+    if(statusEl) statusEl.innerHTML = 'Enables auto-fill of price, beds, baths, sqft, and lot size when you paste a Zillow URL in the Property Analyzer. Free tier on RapidAPI — no credit card required. Key is stored only in your browser.';
+    if(pillEl)   { pillEl.innerHTML = '⚠ No API key — set in My Profile'; pillEl.className = 'badge badge-amber'; }
+  }
+}
+
+async function testApiKey() {
+  const key = (document.getElementById('rapidapi-key')?.value || '').trim();
+  if(!key || key.length < 20) {
+    setApiKeyStatusMsg('⚠ Paste your RapidAPI key first', 'var(--accent3)');
+    return;
+  }
+  // Test with a known stable Zillow listing URL
+  const TEST_URL = 'https://www.zillow.com/homedetails/44471319_zpid/';
+  const hosts = [API_HOST, ...FALLBACK_HOSTS.map(h => h.host)];
+  setApiKeyStatusMsg('⟳ Testing key...', 'var(--accent)');
+
+  for(const host of hosts) {
+    try {
+      setApiKeyStatusMsg(`⟳ Trying ${host.split('.')[0]}...`, 'var(--accent)');
+      const endpoint = host === API_HOST
+        ? `https://${host}/pro/byurl?url=${encodeURIComponent(TEST_URL)}`
+        : `https://${host}/pro/byzpid?zpid=44471319`;
+      const res = await fetch(endpoint, {
+        headers: { 'X-RapidAPI-Key': key, 'X-RapidAPI-Host': host },
+        signal: AbortSignal.timeout(10000)
+      });
+      if(res.status === 401 || res.status === 403) {
+        setApiKeyStatusMsg('✗ Key rejected — make sure you subscribed at rapidapi.com/oneapiproject/api/zllw-working-api', 'var(--red)');
+        return;
+      }
+      if(res.status === 200) {
+        const data = await res.json();
+        const n = normalizeRapidAPIResponse(data);
+        if(n?.price || n?.bedrooms || n?.sqft) {
+          localStorage.setItem('hs-working-host', host);
+          setApiKeyStatusMsg(`✓ Connected via ${host.split('.')[0]} — auto-fill is ready`, 'var(--accent2)');
+          updateApiKeyStatus(key);
+          return;
+        }
+      }
+    } catch(e) { /* try next */ }
+  }
+  setApiKeyStatusMsg('✗ No response. Subscribe at rapidapi.com → search "ZLLW Working API" → subscribe free → retry.', 'var(--red)');
+}
+
+function setApiKeyStatusMsg(msg, color) {
+  const el = document.getElementById('api-key-status');
+  if(el) el.innerHTML = `<span style="color:${color}">${msg}</span>`;
+}
+
+function showApiInstructions() {
+  const existing = document.getElementById('api-instructions-modal');
+  if(existing) { existing.remove(); return; }
+  const modal = document.createElement('div');
+  modal.id = 'api-instructions-modal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:9999;display:flex;align-items:center;justify-content:center';
+  modal.innerHTML = `
+    <div style="background:#1E2023;border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:28px 32px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <div style="font-size:16px;font-weight:700;color:#F0F0EE">Get your free RapidAPI key</div>
+        <button onclick="document.getElementById('api-instructions-modal').remove()" style="background:none;border:none;color:#7A7D82;font-size:20px;cursor:pointer">×</button>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:#7A7D82;line-height:1.8;margin-bottom:20px">
+        RapidAPI hosts an unofficial Zillow API with a <strong style="color:#C8FF00">free tier — no credit card required</strong> on the basic plan. Takes about 60 seconds to set up.
+      </div>
+      <div style="counter-reset:steps">
+        ${[
+          ['Open one of these (pick either)', 'Option A: <a href="https://rapidapi.com/s.mahmoud97/api/zillow56" target="_blank" style="color:#C8FF00">rapidapi.com/s.mahmoud97/api/zillow56</a><br>Option B: <a href="https://rapidapi.com/oneapiproject/api/zillow-working-api" target="_blank" style="color:#C8FF00">rapidapi.com/oneapiproject/api/zillow-working-api</a>'],
+          ['Sign in', 'Use your existing RapidAPI account — same one you already have'],
+          ['Subscribe free', 'Click <strong style="color:#F0F0EE">Subscribe to Test</strong> or the Basic (free) plan. No credit card needed.'],
+          ['Copy your key', 'In the code snippet panel, copy the value next to <strong style="color:#F0F0EE">X-RapidAPI-Key</strong>'],
+          ['Paste in My Profile', 'Go to My Profile → Integrations and paste it — saved automatically']
+        ].map(([title, desc], i) => `
+          <div style="display:flex;gap:12px;margin-bottom:14px;align-items:flex-start">
+            <div style="min-width:24px;height:24px;border-radius:50%;background:rgba(200,255,0,.15);border:1px solid rgba(200,255,0,.3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;color:#C8FF00">${i+1}</div>
+            <div><div style="font-size:13px;font-weight:600;color:#F0F0EE;margin-bottom:2px">${title}</div><div style="font-size:12px;color:#7A7D82;line-height:1.6">${desc}</div></div>
+          </div>`).join('')}
+      </div>
+      <div style="background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.15);border-radius:8px;padding:10px 14px;font-size:11px;color:#b8e860;line-height:1.6;margin-top:4px">
+        Free tier gives you ~30–50 requests/month. For personal use analyzing listings that's plenty. The key is stored only in your browser — never sent anywhere except directly to RapidAPI.
+      </div>
+      <button onclick="document.getElementById('api-instructions-modal').remove()" style="width:100%;background:#C8FF00;color:#0E0F11;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px">Got it</button>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+// ─── PROPERTY LOOKUP ─────────────────────────────
+async function lookupProperty() {
+  const input = document.getElementById('zillow-input').value.trim();
+  if(!input) return;
+  const apiKey = (localStorage.getItem('hs-rapidapi-key') || '').trim();
+  const btn = document.getElementById('lookup-btn');
+  btn.disabled = true;
+
+  // Parse address + zpid from URL slug regardless
+  let rawAddress = input;
+  let zpid = null;
+
+  if(input.includes('zillow.com')) {
+    const slugMatch = input.match(/\/homedetails\/([^\/]+)/);
+    if(slugMatch) {
+      const slug = decodeURIComponent(slugMatch[1]);
+      const zpidMatch = slug.match(/(\d{7,})_zpid/) || slug.match(/(\d{7,})zpid/);
+      zpid = zpidMatch ? zpidMatch[1] : null;
+      rawAddress = slug.replace(/_?\d{7,}_?zpid.*/,'').replace(/_/g,' ').replace(/-/g,' ').trim();
+    }
+  }
+
+  let propData = null;
+  const zillowUrl = input.includes('zillow.com') ? (input.startsWith('http') ? input : 'https://'+input) : null;
+
+  if(!apiKey || apiKey.length < 20) {
+    setStatus('error', '⚠ No API key set. Go to My Profile → Integrations to add your free RapidAPI key.');
+    populateAddress(rawAddress);
+    showPropPreview();
+    runAnalysis();
+    btn.disabled = false;
+    return;
+  }
+
+  if(zillowUrl) {
+    // Zillow URL — pass full URL to /pro/byurl, also pass zpid as fallback
+    setStatus('loading', '⟳ Fetching listing data...');
+    propData = await fetchViaRapidAPI(zpid, zillowUrl, apiKey);
+  } else {
+    // Plain address — search by location
+    setStatus('loading', '⟳ Searching by address...');
+    propData = await searchByAddress(input, apiKey);
+  }
+
+  if(propData && (propData.price || propData.bedrooms)) {
+    populateFromData(propData, rawAddress);
+    setStatus('success', `✓ Auto-filled from Zillow — verify details below`);
+    document.getElementById('prop-source-badge').textContent = 'Zillow Live';
+  } else {
+    if(rawAddress.length > 5) populateAddress(rawAddress);
+    const keySet = apiKey && apiKey.length > 20;
+    setStatus('error', keySet
+      ? '⚠ API returned no data — open browser DevTools (F12) → Console to see the exact error, then report it back'
+      : '⚠ No API key set — go to My Profile → Integrations');
+    document.getElementById('prop-source-badge').textContent = 'Manual';
+    showQuickEntry(rawAddress);
+  }
+
+  showPropPreview();
+  btn.disabled = false;
+  runAnalysis();
+}
+
+// ─── RAPIDAPI: ZLLW Working API by ONEAPI ────────
+// Host: zllw-working-api.p.rapidapi.com
+// Primary:  GET /pro/byurl?url={full_zillow_url}   ← pass URL directly, no zpid needed
+// Fallback: GET /pro/byzpid?zpid={zpid}
+// Search:   GET /pro/search?location={address}
+
+const API_HOST = 'zllw-working-api.p.rapidapi.com';
+
+// Fallback hosts if user subscribed to a different API
+const FALLBACK_HOSTS = [
+  { host: 'zillow-working-api.p.rapidapi.com',
+    propUrl:   zpid => `https://zillow-working-api.p.rapidapi.com/pro/byzpid?zpid=${zpid}`,
+    searchUrl: q    => `https://zillow-working-api.p.rapidapi.com/pro/search?location=${encodeURIComponent(q)}` },
+  { host: 'zillow56.p.rapidapi.com',
+    propUrl:   zpid => `https://zillow56.p.rapidapi.com/property?zpid=${zpid}`,
+    searchUrl: q    => `https://zillow56.p.rapidapi.com/search?location=${encodeURIComponent(q)}` },
+  { host: 'zillow-com1.p.rapidapi.com',
+    propUrl:   zpid => `https://zillow-com1.p.rapidapi.com/property?zpid=${zpid}`,
+    searchUrl: q    => `https://zillow-com1.p.rapidapi.com/search?location=${encodeURIComponent(q)}` },
+];
+
+async function rapidGet(url, host, apiKey) {
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { 'X-RapidAPI-Key': apiKey, 'X-RapidAPI-Host': host },
+    signal: AbortSignal.timeout(15000)
+  });
+  console.log(`[HomeStack] ${host} → ${res.status}`);
+  if(res.status === 401 || res.status === 403) throw new Error('auth');
+  if(!res.ok) return null;
+  const text = await res.text();
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+async function fetchViaRapidAPI(zpid, zillowUrl, apiKey) {
+  const cached = localStorage.getItem('hs-working-host') || API_HOST;
+  console.log('[HomeStack] Using host:', cached, 'key length:', apiKey?.length, 'zpid:', zpid, 'url:', zillowUrl?.slice(0,60));
+
+  // ── Primary: /pro/byurl with full Zillow URL ──
+  if(zillowUrl) {
+    try {
+      setStatus('loading', '⟳ Fetching property data...');
+      const url = `https://${cached}/pro/byurl?url=${encodeURIComponent(zillowUrl)}`;
+      const raw = await rapidGet(url, cached, apiKey);
+      console.log('[HomeStack] byurl raw keys:', raw ? Object.keys(raw).join(',') : 'null');
+      const n = normalizeRapidAPIResponse(raw);
+      console.log('[HomeStack] normalized:', n);
+      if(n?.price || n?.bedrooms) {
+        localStorage.setItem('hs-working-host', cached);
+        return n;
+      }
+    } catch(e) {
+      console.error('[HomeStack] byurl error:', e.message);
+      if(e.message === 'auth') {
+        setStatus('error', '⚠ API key rejected — check My Profile → Integrations');
+        return null;
+      }
+      if(e.name === 'TypeError' && e.message.includes('fetch')) {
+        setStatus('error', '⚠ Network error — check your internet connection');
+        return null;
+      }
+    }
+  }
+
+  // ── Fallback: /pro/byzpid ──
+  if(zpid) {
+    try {
+      setStatus('loading', '⟳ Trying by ZPID...');
+      const url = `https://${cached}/pro/byzpid?zpid=${zpid}`;
+      const raw = await rapidGet(url, cached, apiKey);
+      console.log('[HomeStack] byzpid raw keys:', raw ? Object.keys(raw).join(',') : 'null');
+      const n = normalizeRapidAPIResponse(raw);
+      if(n?.price || n?.bedrooms) return n;
+    } catch(e) {
+      console.error('[HomeStack] byzpid error:', e.message);
+      if(e.message === 'auth') return null;
+    }
+  }
+
+  // ── Last resort: fallback hosts ──
+  for(const h of FALLBACK_HOSTS) {
+    if(h.host === cached) continue;
+    try {
+      setStatus('loading', `⟳ Trying ${h.host.split('.')[0]}...`);
+      const raw = zpid ? await rapidGet(h.propUrl(zpid), h.host, apiKey) : null;
+      const n = normalizeRapidAPIResponse(raw);
+      if(n?.price || n?.bedrooms) {
+        localStorage.setItem('hs-working-host', h.host);
+        return n;
+      }
+    } catch(e) { if(e.message === 'auth') return null; }
+  }
+
+  return null;
+}
+
+async function searchByAddress(address, apiKey) {
+  const host = localStorage.getItem('hs-working-host') || API_HOST;
+  try {
+    const url = `https://${host}/pro/search?location=${encodeURIComponent(address)}`;
+    const raw = await rapidGet(url, host, apiKey);
+    if(!raw) return null;
+    const results = raw?.props || raw?.results || raw?.data || (Array.isArray(raw) ? raw : null);
+    const first = results?.[0];
+    const zpid = first?.zpid;
+    if(zpid) return fetchViaRapidAPI(String(zpid), null, apiKey);
+    return normalizeRapidAPIResponse(first || raw);
+  } catch(e) { return null; }
+}
+
+function normalizeRapidAPIResponse(d) {
+  if(!d || typeof d !== 'object') return null;
+
+  // ZLLW Working API wraps everything under propertyDetails
+  const p = d.propertyDetails || d.property || d.data || d;
+  if(!p || typeof p !== 'object') return null;
+
+  // Parse atAGlanceFacts array: [{factLabel:"Lot", factValue:"9,792 sqft"}, ...]
+  const facts = {};
+  if(Array.isArray(p.atAGlanceFacts)) {
+    p.atAGlanceFacts.forEach(f => {
+      if(f?.factLabel) facts[f.factLabel.toLowerCase()] = f.factValue;
+    });
+  }
+
+  // Lot size — try direct field first, then parse from atAGlanceFacts string
+  let lotSqft = null, lotAcres = null;
+  if(p.lotAreaUnits === 'acres')      lotAcres = p.lotAreaValue;
+  else if(p.lotAreaUnits === 'sqft')  lotSqft  = p.lotAreaValue;
+  else if(p.lotSize > 5000)           lotSqft  = p.lotSize;
+  else if(p.lotSize > 0)              lotAcres = p.lotSize;
+  else if(facts['lot']) {
+    // Parse "9,792 sqft" or "0.25 acres"
+    const lotStr = facts['lot'];
+    const num = parseFloat(lotStr.replace(/,/g, ''));
+    if(!isNaN(num)) {
+      if(lotStr.includes('acre')) lotAcres = num;
+      else lotSqft = num;
+    }
+  }
+
+  // Year built — try direct field then atAGlanceFacts
+  let yearBuilt = p.yearBuilt;
+  if(!yearBuilt && facts['year built']) {
+    yearBuilt = parseInt(facts['year built']);
+  }
+
+  // sqft — try livingArea then atAGlanceFacts "Square Feet"
+  let sqft = p.livingArea || p.livingAreaValue || p.sqft || p.floorSize;
+  if(!sqft && facts['square feet']) {
+    sqft = parseInt(facts['square feet'].replace(/,/g, ''));
+  }
+  if(!sqft && facts['size']) {
+    sqft = parseInt(facts['size'].replace(/,/g, ''));
+  }
+
+  // Address
+  const addrStr = (typeof p.address === 'string' ? p.address : null)
+    || [p.streetAddress, p.city, p.state].filter(Boolean).join(', ')
+    || null;
+
+  return {
+    address:       addrStr,
+    price:         p.price || p.listingPrice || p.unformattedPrice,
+    bedrooms:      p.bedrooms || p.beds,
+    bathrooms:     p.bathrooms || p.baths,
+    sqft,
+    lotSqft, lotAcres,
+    yearBuilt,
+    rentZestimate: p.rentZestimate,
+    zestimate:     p.zestimate,
+    daysOnMarket:  p.daysOnZillow || p.daysOnMarket,
+    homeType:      p.homeType || p.propertyType,
+  };
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('lookup-status');
+  if(!el) return;
+  el.className = 'lookup-status ' + type;
+  el.textContent = msg;
+}
+
+// Set a range slider value AND update its display label in one call
+function setSlider(id, labelId, value, fmt) {
+  const el = document.getElementById(id);
+  const label = document.getElementById(labelId);
+  if(!el) return;
+  el.value = value;
+  if(label) label.textContent = fmt(value);
+}
+
+function populateFromData(data, fallbackAddr) {
+  const addr = data.address || fallbackAddr;
+  populateAddress(addr);
+
+  // Price — set slider + label + cash flow field
+  if(data.price) {
+    const p = Math.min(1500000, Math.max(300000, Math.round(data.price / 5000) * 5000));
+    setSlider('a-price', 'a-price-v', p, fmtK);
+    const cfPrice = document.getElementById('cf-price');
+    if(cfPrice) cfPrice.value = p;
+  }
+
+  // Beds
+  if(data.bedrooms) {
+    const bedsEl = document.getElementById('a-beds');
+    const b = String(Math.min(6, Math.max(2, Math.round(data.bedrooms))));
+    // Pick closest available option
+    const available = Array.from(bedsEl.options).map(o=>o.value);
+    bedsEl.value = available.includes(b) ? b : available[available.length-1];
+  }
+
+  // Baths
+  if(data.bathrooms) {
+    const bathsEl = document.getElementById('a-baths');
+    const b = String(Math.min(4, Math.max(1, Math.round(data.bathrooms))));
+    const available = Array.from(bathsEl.options).map(o=>o.value);
+    bathsEl.value = available.includes(b) ? b : available[available.length-1];
+  }
+
+  // Sqft
+  if(data.sqft) {
+    const v = Math.min(6000, Math.max(800, Math.round(data.sqft / 100) * 100));
+    setSlider('a-sqft', 'a-sqft-v', v, v => parseInt(v).toLocaleString());
+  }
+
+  // Lot size — convert sq ft to acres if needed
+  const rawAcres = data.lotAcres
+    ? parseFloat(data.lotAcres)
+    : data.lotSqft && data.lotSqft > 100
+      ? data.lotSqft / 43560
+      : null;
+  if(rawAcres) {
+    const v = Math.min(25, Math.max(0.1, parseFloat(rawAcres.toFixed(2))));
+    setSlider('a-acres', 'a-acres-v', v, v => parseFloat(v).toFixed(1)+' ac');
+  }
+
+  // Year built → infer condition
+  if(data.yearBuilt) {
+    const age = new Date().getFullYear() - data.yearBuilt;
+    const condEl = document.getElementById('a-cond');
+    condEl.value = age < 10 ? 'turnkey' : age < 25 ? 'minor' : 'fixer';
+  }
+
+  // Rent Zestimate → pre-fill LTR rent in cash flow model
+  if(data.rentZestimate) {
+    const cfLtr = document.getElementById('cf-ltr');
+    if(cfLtr) cfLtr.value = data.rentZestimate;
+  }
+
+  // Store full data for preview chips
+  window._lastPropData = data;
+}
+
+function populateAddress(addr) {
+  document.getElementById('prop-addr-display').textContent = addr;
+  window._currentAddress = addr;
+}
+
+function showPropPreview() {
+  const preview = document.getElementById('prop-preview');
+  const chips = document.getElementById('prop-meta-chips');
+  const data = window._lastPropData || {};
+  const price = document.getElementById('a-price').value;
+  const beds = document.getElementById('a-beds').value;
+  const baths = document.getElementById('a-baths').value;
+  const sqft = document.getElementById('a-sqft').value;
+  const acres = document.getElementById('a-acres').value;
+  const cond = document.getElementById('a-cond');
+
+  const chipsArr = [
+    `<span class="prop-chip">${fmtK(+price)}</span>`,
+    `<span class="prop-chip">${beds} bed / ${baths} bath</span>`,
+    `<span class="prop-chip">${parseInt(sqft).toLocaleString()} sqft</span>`,
+    `<span class="prop-chip">${parseFloat(acres).toFixed(1)} acres</span>`,
+    `<span class="prop-chip">${cond.options[cond.selectedIndex].text}</span>`,
+  ];
+  if(data.yearBuilt) chipsArr.push(`<span class="prop-chip">Built ${data.yearBuilt}</span>`);
+  if(data.daysOnMarket) chipsArr.push(`<span class="prop-chip">${data.daysOnMarket} days on market</span>`);
+  if(data.rentZestimate) chipsArr.push(`<span class="prop-chip" style="color:var(--accent)">Rent est. ${fmt(data.rentZestimate)}/mo</span>`);
+
+  chips.innerHTML = chipsArr.join('');
+  preview.classList.add('show');
+  // Update cash flow price to match too
+  const cfPrice = document.getElementById('cf-price');
+  if(cfPrice) cfPrice.value = price;
+}
+
+// ─── ANALYZER ────────────────────────────────────
+function setUse(type, el) {
+  useType = type;
+  document.querySelectorAll('#use-grid-analyzer .strategy-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  runAnalysis();
+}
+
+function runAnalysis() {
+  const price = +document.getElementById('a-price').value;
+  const dp = +document.getElementById('a-dp').value;
+  const sqft = +document.getElementById('a-sqft').value;
+  const acres = +document.getElementById('a-acres').value;
+  const beds = +document.getElementById('a-beds').value;
+  const baths = +document.getElementById('a-baths').value;
+  const school = +document.getElementById('a-school').value;
+  const dist = +document.getElementById('a-dist').value;
+  const cond = document.getElementById('a-cond').value;
+  const zone = document.getElementById('a-zone').value;
+  const adu = document.getElementById('a-adu').value;
+  const fire = document.getElementById('a-fire').value;
+  
+  // Update slider displays
+  document.getElementById('a-price-v').textContent = fmtK(price);
+  document.getElementById('a-dp-v').textContent = fmtK(dp);
+  document.getElementById('a-sqft-v').textContent = sqft.toLocaleString();
+  document.getElementById('a-acres-v').textContent = acres.toFixed(1)+' ac';
+  document.getElementById('a-school-v').textContent = school+'/10';
+  document.getElementById('a-dist-v').textContent = dist+' mi';
+
+  // SCORING
+  let family = 0, cashpot = 0, lifestyle = 0, risk = 0, flex = 0;
+  
+  // Family
+  family += beds>=5?25:beds>=4?18:8;
+  family += baths>=3?15:8;
+  family += acres>=5?28:acres>=2?20:acres>=1?12:3;
+  family += school>=8?22:school>=6?13:4;
+  family += dist<=10?16:dist<=20?10:dist<=30?5:1;
+  
+  // Cash potential
+  const loan = price-dp; 
+  const mo = calcPITI(price,dp,6.75,1.2,300).total;
+  const strGross = 250*0.6*30;
+  const strNet = strGross*0.8-mo-400;
+  const ltrNet = price*0.008-mo-300;
+  if(useType==='str'||useType==='ltr'){
+    cashpot += strNet>800?40:strNet>200?28:strNet>0?15:3;
+    cashpot += ltrNet>0?20:5;
+  } else { cashpot = 45; }
+  cashpot += adu==='both'?22:adu==='split'||adu==='adu'?14:0;
+  cashpot += price/sqft<250?16:price/sqft<350?8:0;
+  
+  // Lifestyle
+  lifestyle += acres>=5?30:acres>=2?20:acres>=1?10:2;
+  lifestyle += dist<=15?26:dist<=25?16:dist<=40?7:1;
+  lifestyle += cond==='turnkey'?20:cond==='minor'?13:cond==='fixer'?6:1;
+  lifestyle += zone==='ar2'||zone==='ag'?16:zone==='re'?10:4;
+  lifestyle += fire==='low'?12:fire==='mod'?5:0;
+  
+  // Risk
+  risk = 72;
+  risk -= fire==='high'?28:fire==='mod'?10:0;
+  risk -= cond==='distressed'?22:cond==='fixer'?12:0;
+  risk -= (price-dp)/price>0.9?16:(price-dp)/price>0.8?7:0;
+  risk -= dist>45?10:dist>30?4:0;
+  risk = Math.max(10,Math.min(100,risk));
+  
+  // Flexibility
+  flex += adu==='both'?35:adu==='split'?26:adu==='adu'?18:3;
+  flex += zone==='ar2'||zone==='ag'?22:zone==='re'?15:4;
+  flex += acres>=5?20:acres>=2?12:acres>=1?6:0;
+  flex += beds>=5?15:beds>=4?9:0;
+  flex += cond!=='distressed'?10:0;
+
+  const scores = [Math.min(100,family), Math.min(100,cashpot), Math.min(100,lifestyle), Math.min(100,risk), Math.min(100,flex)];
+  const labels = ['Family fit','Cash potential','Lifestyle fit','Risk profile','Upside / flex'];
+  const colors = ['#C8FF00','#00E5B4','#A082FF','#FF7A3D','#5599FF'];
+
+  let w;
+  if(useType==='forever'||useType==='ranch') w=[0.35,0.1,0.3,0.15,0.1];
+  else if(useType==='str') w=[0.08,0.42,0.12,0.18,0.2];
+  else if(useType==='ltr') w=[0.08,0.45,0.1,0.17,0.2];
+  else w=[0.25,0.22,0.22,0.15,0.16];
+  
+  const overall = Math.round(scores.reduce((s,v,i)=>s+v*w[i],0));
+
+  const badge = document.getElementById('overall-score-badge');
+  if(overall>=72){ badge.className='badge badge-green'; badge.textContent='Strong fit: '+overall+'/100'; }
+  else if(overall>=50){ badge.className='badge badge-amber'; badge.textContent='Moderate: '+overall+'/100'; }
+  else{ badge.className='badge badge-red'; badge.textContent='Weak fit: '+overall+'/100'; }
+
+  document.getElementById('score-bars-container').innerHTML = labels.map((l,i) =>
+    `<div class="score-item"><div class="score-header"><span>${l}</span><span>${Math.round(scores[i])}</span></div><div class="score-track"><div class="score-fill" style="width:${Math.round(scores[i])}%;background:${colors[i]}"></div></div></div>`
+  ).join('');
+
+  const piti = calcPITI(price, dp, 6.75, 1.2, 300);
+  let vClass, vText;
+  if(overall>=72){ vClass='verdict-yes'; vText=`Strong candidate. Estimated P&amp;I around ${fmt(piti.pi)}/mo, total PITI ~${fmt(piti.total)}/mo on a ${fmtK(price-dp)} loan. With your Folsom property rented at $3,400 you'd net ~$900/mo arbitrage to help offset this payment.`; }
+  else if(overall>=50){ vClass='verdict-maybe'; vText=`Mixed picture — some criteria align well but review the red flags carefully. PITI estimate: ~${fmt(piti.total)}/mo. Consider how renegotiating price or terms might improve the numbers.`; }
+  else{ vClass='verdict-no'; vText=`Several significant concerns. This property scores poorly for your primary use case. The red flags below need resolution before making an offer.`; }
+  document.getElementById('verdict-container').innerHTML=`<div class="verdict ${vClass}">${vText}</div>`;
+
+  const pros = [];
+  if(acres>=2) pros.push('Land size supports homesteading, animals, and ADU vision');
+  if(adu==='both'||adu==='split') pros.push('Parcel split creates future build-to-rent or sell optionality');
+  if(adu==='adu'||adu==='both') pros.push('ADU adds immediate rental income path ($800–$1,400/mo)');
+  if(school>=7) pros.push('School district quality supports older kids staying enrolled');
+  if(dist<=12) pros.push('Close to Folsom for school logistics with 4 kids');
+  if(zone==='ar2'||zone==='ag') pros.push('AR-2/AG zoning enables homestead and possibly farm animals');
+  if(cond==='turnkey'||cond==='minor') pros.push('Good condition keeps immediate capex risk low');
+  if(price/sqft<300) pros.push('Strong price per sq ft vs comparable market');
+  if(fire==='low') pros.push('Low wildfire risk — insurance should remain manageable');
+  if(beds>=5) pros.push('Enough bedrooms for a family of 6 with homeschool/flex room');
+  document.getElementById('pros-container').innerHTML=pros.slice(0,6).map(p=>`<li>${p}</li>`).join('');
+
+  const cons = [];
+  if(fire==='high') cons.push('HIGH wildfire risk — insurance may be prohibitive or unavailable in SRA zones');
+  if(cond==='distressed') cons.push('Distressed condition — budget 10–20% of purchase price for renovation');
+  if(cond==='fixer') cons.push('Fixer scope — get contractor walk-through before offer; budget $60K–$120K');
+  if(dist>25) cons.push('Distance creates real daily logistics burden with 4 kids and school runs');
+  if(dist>35) cons.push('Commute distance may become unsustainable if Intuit shifts WFH policy');
+  if(school<5) cons.push('Weak school district — matters if older kids ever return to public school');
+  if((price-dp)/price>0.9) cons.push('High LTV — PMI required, adds $200–$400/mo; lenders flagging over-leverage');
+  if(zone==='res') cons.push('Residential zoning significantly limits ADU and split potential');
+  if(acres<1) cons.push('Under 1 acre is tight for the homestead/animal vision you described');
+  cons.push('Confirm FHA conforming limit (~$763K El Dorado, ~$763K Sacramento 2025) for loan type');
+  document.getElementById('cons-container').innerHTML=cons.slice(0,7).map(c=>`<li>${c}</li>`).join('');
+}
+
+// ─── CASH FLOW ───────────────────────────────────
+function calcCashFlow() {
+  const income = +document.getElementById('cf-income').value||18000;
+  const expenses = +document.getElementById('cf-expenses').value||6000;
+  const existMort = +document.getElementById('cf-exist-mort').value||2500;
+  const existRent = +document.getElementById('cf-exist-rent').value||3400;
+  const price = +document.getElementById('cf-price').value||750000;
+  const dp = +document.getElementById('cf-dp').value||100000;
+  const rate = +document.getElementById('cf-rate').value||6.75;
+  const taxRate = +document.getElementById('cf-tax').value||1.2;
+  const ins = +document.getElementById('cf-ins').value||300;
+  const capex = +document.getElementById('cf-capex').value||400;
+  const nightly = +document.getElementById('cf-nightly').value||250;
+  const occ = +document.getElementById('cf-occ').value||60;
+  const mgmt = +document.getElementById('cf-mgmt').value||20;
+  const ltrRent = +document.getElementById('cf-ltr').value||3200;
+
+  document.getElementById('cf-occ-v').textContent = occ+'%';
+  document.getElementById('cf-mgmt-v').textContent = mgmt+'%';
+
+  const piti = calcPITI(price, dp, rate, taxRate, ins);
+  const folsomArb = existRent - existMort;
+  const strGross = Math.round(nightly*(occ/100)*30);
+  const strNet = Math.round(strGross*(1-mgmt/100) - capex - piti.total);
+  const ltrNet = Math.round(ltrRent - piti.total - capex - ltrRent*0.08);
+  
+  const scenario1 = Math.round(income + folsomArb - piti.total - capex - expenses);
+  const scenario2 = Math.round(income + folsomArb + strNet - expenses);
+  const scenario3 = Math.round(income + folsomArb + ltrNet - expenses);
+
+  document.getElementById('cf-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Est. PITI</div><div class="metric-value">${fmt(piti.total)}</div><div class="metric-sub">/month</div></div>
+    <div class="metric"><div class="metric-label">Folsom arbitrage</div><div class="metric-value ${folsomArb>0?'green':'red'}">${fmt(folsomArb)}</div><div class="metric-sub">/month net</div></div>
+    <div class="metric"><div class="metric-label">STR gross</div><div class="metric-value">${fmt(strGross)}</div><div class="metric-sub">${occ}% occ, $${nightly}/night</div></div>
+    <div class="metric"><div class="metric-label">STR net</div><div class="metric-value ${strNet>0?'green':'red'}">${fmt(strNet)}</div><div class="metric-sub">after all costs</div></div>
+  `;
+
+  if(cfChartInst) cfChartInst.destroy();
+  cfChartInst = new Chart(document.getElementById('cfBarChart'), {
+    type:'bar',
+    data:{
+      labels:['Move in + rent Folsom','STR new + rent Folsom','LTR new + rent Folsom'],
+      datasets:[{
+        label:'Monthly net cash position',
+        data:[scenario1, scenario2, scenario3],
+        backgroundColor:[scenario1>=0?'rgba(0,229,180,.3)':'rgba(255,77,77,.3)',scenario2>=0?'rgba(0,229,180,.3)':'rgba(255,77,77,.3)',scenario3>=0?'rgba(0,229,180,.3)':'rgba(255,77,77,.3)'],
+        borderColor:[scenario1>=0?'#00E5B4':'#FF4D4D',scenario2>=0?'#00E5B4':'#FF4D4D',scenario3>=0?'#00E5B4':'#FF4D4D'],
+        borderWidth:1.5,borderRadius:6
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:10},callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}},
+        x:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:9}},grid:{display:false}}
+      }
+    }
+  });
+
+  // Equity chart
+  const equity0 = dp;
+  const appRate = 0.04;
+  const equityData = Array.from({length:6},(_,i)=>{
+    const appVal = price * Math.pow(1+appRate, i);
+    const remainingLoan = (price-dp) * Math.pow(1+rate/100/12, i*12) - (calcPITI(price,dp,rate,taxRate,0).pi*(Math.pow(1+rate/100/12,i*12)-1)/(rate/100/12));
+    return Math.round(appVal - Math.max(0,remainingLoan));
+  });
+
+  if(equityChartInst) equityChartInst.destroy();
+  equityChartInst = new Chart(document.getElementById('cfEquityChart'),{
+    type:'line',
+    data:{labels:['Now','Yr 1','Yr 2','Yr 3','Yr 4','Yr 5'],datasets:[{label:'Equity',data:equityData,borderColor:'#C8FF00',backgroundColor:'rgba(200,255,0,.08)',fill:true,tension:0.4,borderWidth:2,pointBackgroundColor:'#C8FF00',pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#7A7D82'},grid:{display:false}}}
+    }
+  });
+}
+
+// ─── STR PORTFOLIO ────────────────────────────────
+function addStrProperty() {
+  const name = document.getElementById('str-name').value.trim();
+  if(!name) return;
+  const prop = {
+    id: Date.now(),
+    name,
+    pp: +document.getElementById('str-pp').value,
+    mort: +document.getElementById('str-mort').value,
+    rate: +document.getElementById('str-rate').value,
+    occ: +document.getElementById('str-occ-input').value,
+    fees: +document.getElementById('str-fees').value,
+    utils: +document.getElementById('str-utils').value,
+    year: +document.getElementById('str-year').value
+  };
+  strProperties.push(prop);
+  localStorage.setItem('hs-str-props', JSON.stringify(strProperties));
+  document.getElementById('str-name').value = '';
+  renderPortfolio();
+}
+function removeStrProperty(id) {
+  strProperties = strProperties.filter(p=>p.id!==id);
+  localStorage.setItem('hs-str-props', JSON.stringify(strProperties));
+  renderPortfolio();
+}
+function renderPortfolio() {
+  const list = document.getElementById('str-portfolio-list');
+  if(!strProperties.length) {
+    list.innerHTML = '<div class="card" style="color:var(--muted);font-size:13px;text-align:center;padding:32px">No properties added yet. Add one above to begin tracking.</div>';
+    document.getElementById('str-totals').innerHTML = '';
+    return;
+  }
+  let totalGross=0, totalNet=0, totalMort=0;
+  list.innerHTML = strProperties.map(p => {
+    const gross = Math.round(p.rate*(p.occ/100)*30);
+    const net = Math.round(gross*(1-p.fees/100) - p.utils - p.mort);
+    const depBasis = Math.round(p.pp*0.75);
+    totalGross+=gross; totalNet+=net; totalMort+=p.mort;
+    return `<div class="portfolio-prop-card">
+      <div class="portfolio-prop-header">
+        <div>
+          <div class="portfolio-prop-name">${p.name}</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px">${fmtK(p.pp)} purchase · ${p.year}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge ${net>0?'badge-green':'badge-red'}">${net>0?'+':''}${fmt(net)}/mo net</span>
+          <button class="log-btn danger" onclick="removeStrProperty(${p.id})">Remove</button>
+        </div>
+      </div>
+      <div class="metric-row" style="grid-template-columns:repeat(5,1fr)">
+        <div class="metric"><div class="metric-label">Gross/mo</div><div class="metric-value">${fmt(gross)}</div></div>
+        <div class="metric"><div class="metric-label">Mortgage</div><div class="metric-value">${fmt(p.mort)}</div></div>
+        <div class="metric"><div class="metric-label">Occupancy</div><div class="metric-value">${p.occ}%</div></div>
+        <div class="metric"><div class="metric-label">Net/mo</div><div class="metric-value ${net>0?'green':'red'}">${fmt(net)}</div></div>
+        <div class="metric"><div class="metric-label">Dep. basis</div><div class="metric-value amber">${fmtK(depBasis)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('str-totals').innerHTML = `
+    <div class="metric"><div class="metric-label">Portfolio gross</div><div class="metric-value">${fmt(totalGross)}/mo</div></div>
+    <div class="metric"><div class="metric-label">Total mortgages</div><div class="metric-value">${fmt(totalMort)}/mo</div></div>
+    <div class="metric"><div class="metric-label">Total net</div><div class="metric-value ${totalNet>0?'green':'red'}">${fmt(totalNet)}/mo</div></div>
+    <div class="metric"><div class="metric-label">Properties</div><div class="metric-value">${strProperties.length}</div></div>
+  `;
+}
+
+// ─── REPS LOG ────────────────────────────────────
+function addRepsEntry() {
+  const date = document.getElementById('reps-date').value || new Date().toISOString().split('T')[0];
+  const activity = document.getElementById('reps-activity').value;
+  const prop = document.getElementById('reps-prop').value || 'General';
+  const hours = +document.getElementById('reps-hours').value || 2;
+  repsEntries.push({ id: Date.now(), date, activity, prop, hours });
+  localStorage.setItem('hs-reps-entries', JSON.stringify(repsEntries));
+  renderReps();
+}
+function removeRepsEntry(id) {
+  repsEntries = repsEntries.filter(e=>e.id!==id);
+  localStorage.setItem('hs-reps-entries', JSON.stringify(repsEntries));
+  renderReps();
+}
+function renderReps() {
+  const totalHours = repsEntries.reduce((s,e)=>s+e.hours,0);
+  const pct = Math.min(100, Math.round(totalHours/750*100));
+  document.getElementById('reps-pct-display').textContent = pct+'%';
+  document.getElementById('reps-hrs-display').textContent = totalHours.toFixed(1)+' / 750 hrs';
+  document.getElementById('reps-750-bar').style.width = pct+'%';
+  
+  const statusBadge = document.getElementById('reps-status-badge');
+  if(totalHours>=750){ statusBadge.className='badge badge-green'; statusBadge.textContent='750-hr threshold met'; }
+  else{ statusBadge.className='badge badge-red'; statusBadge.textContent=(750-totalHours).toFixed(1)+' hrs remaining'; }
+
+  const otherBadge = document.getElementById('reps-other-badge');
+  const reHours = totalHours;
+  const otherPct = Math.round(reHours/(reHours+2000)*100);
+  document.getElementById('reps-other-bar').style.width = Math.min(100,otherPct)+'%';
+  otherBadge.className = otherPct>=50?'badge badge-green':'badge badge-amber';
+  otherBadge.textContent = otherPct>=50 ? 'Passes more-than test' : otherPct+'% of total work hrs';
+
+  const log = document.getElementById('reps-log-entries');
+  if(!repsEntries.length){ log.innerHTML='<div style="font-size:13px;color:var(--muted);padding:12px 0">No entries yet.</div>'; }
+  else {
+    log.innerHTML = [...repsEntries].reverse().slice(0,50).map(e=>`
+      <div class="log-grid log-entry">
+        <span style="font-size:12px;color:var(--text)">${e.activity}</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${e.prop}</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${e.date}</span>
+        <span style="font-size:12px;color:var(--accent);font-family:var(--mono);font-weight:500">${e.hours}h</span>
+        <button class="log-btn danger" onclick="removeRepsEntry(${e.id})">×</button>
+      </div>`).join('');
+  }
+
+  // Monthly chart
+  const now = new Date();
+  const months = Array.from({length:6},(_,i)=>{
+    const d = new Date(now.getFullYear(),now.getMonth()-5+i,1);
+    return { label: d.toLocaleDateString('en',{month:'short'}), year: d.getFullYear(), month: d.getMonth() };
+  });
+  const monthData = months.map(m => repsEntries.filter(e=>{ const d=new Date(e.date); return d.getFullYear()===m.year&&d.getMonth()===m.month; }).reduce((s,e)=>s+e.hours,0));
+
+  if(repsChartInst) repsChartInst.destroy();
+  repsChartInst = new Chart(document.getElementById('repsChart'),{
+    type:'bar',
+    data:{labels:months.map(m=>m.label),datasets:[{data:monthData,backgroundColor:'rgba(200,255,0,.3)',borderColor:'#C8FF00',borderWidth:1.5,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:10},callback:v=>v+'h'},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:10}},grid:{display:false}}}}
+  });
+}
+
+// ─── STRATEGY CARDS ──────────────────────────────
+function buildStrategyCards() {
+  const strats = [
+    {name:'Move to new home, rent Folsom',tag:'Recommended',tagC:'badge-lime',pros:['Instant +$900/mo Folsom arbitrage','Family gets space and acreage now','Equity building in both properties','Homeschool space becomes viable'],cons:['Two mortgages — monitor DTI','Folsom cash flow depends on tenancy','New property carries its own capex risk'],taxNote:'Folsom becomes full rental — Schedule E deductions + depreciation'},
+    {name:'Buy as STR + stay in Folsom',tag:'Tax-optimized',tagC:'badge-purple',pros:['Cost seg: $80K–$140K paper loss yr1','Offsets W-2 income at 37% marginal rate','Builds STR operating skill'],cons:['Family stays cramped','REPS qualification is tight with W-2','STR licensing requirements vary by county'],taxNote:'Best tax scenario — requires CPA to structure REPS; wife\'s participation hours matter here'},
+    {name:'Duplex / house hack',tag:'Cash flow',tagC:'badge-green',pros:['Rental offsets most of mortgage','FHA 3.5% down possible','Lower down payment preserves capital'],cons:['Less acreage / ranch lifestyle','Limited inventory in EDH market','Doesn\'t satisfy homestead vision'],taxNote:'Owner-occupied rental: favorable depreciation; 1031 possible later'},
+    {name:'Parcel split + ADU build',tag:'Long game',tagC:'badge-amber',pros:['Build-to-rent on second parcel','ADU adds $800–$1,400/mo rental','Creates mini family compound'],cons:['Longest path to cash flow','Construction cost + permitting risk','Requires AR-2/AG zoning'],taxNote:'Cost seg on new ADU construction; parcel sale = capital gain'},
+    {name:'Stay put, no move',tag:'Lowest risk',tagC:'badge-red',pros:['Zero new leverage','Preserve full liquidity','Simplest financial picture'],cons:['Family stays cramped indefinitely','No tax offset strategy','Miss appreciating foothill market'],taxNote:'No change — full W-2 exposure continues'},
+  ];
+  document.getElementById('strategy-cards-container').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">`+strats.map(s=>`
+    <div class="card" style="margin:0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:600;max-width:72%">${s.name}</span>
+        <span class="badge ${s.tagC}">${s.tag}</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:.08em;margin:8px 0 4px">PROS</div>
+      <ul class="procon-list pro-items">${s.pros.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:.08em;margin:8px 0 4px">CONS</div>
+      <ul class="procon-list con-items">${s.cons.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <div style="margin-top:10px;padding:8px 10px;background:var(--surface3);border-radius:6px;font-size:11px;color:var(--muted);line-height:1.5">Tax: ${s.taxNote}</div>
+    </div>`).join('')+'</div>';
+}
+function buildTaxChart() {
+  const savings = [0, 45000, 10000, 22000, 0];
+  if(taxChartInst) taxChartInst.destroy();
+  taxChartInst = new Chart(document.getElementById('taxChart'),{
+    type:'bar',
+    data:{labels:['Move in + rent','STR + cost seg','Duplex hack','Parcel split + ADU','Stay put'],datasets:[{label:'Est. yr1 tax savings',data:savings,backgroundColor:['rgba(200,255,0,.3)','rgba(160,130,255,.5)','rgba(0,229,180,.3)','rgba(255,122,61,.3)','rgba(255,77,77,.2)'],borderColor:['#C8FF00','#A082FF','#00E5B4','#FF7A3D','#FF4D4D'],borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:10},callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#7A7D82',font:{family:'DM Mono',size:9}},grid:{display:false}}}}
+  });
+}
+
+// ─── RELOCATE ────────────────────────────────────
+function calcReloc() {
+  const cur = +document.getElementById('r-cur').value||6;
+  const days = +document.getElementById('r-days').value||3;
+  const newD = +document.getElementById('r-new').value||20;
+  const sal = +document.getElementById('r-sal').value||20000;
+  const col = +document.getElementById('r-col').value||100;
+  const colNew = +document.getElementById('r-col-new').value||165;
+
+  document.getElementById('r-cur-v').textContent = cur+' mi';
+  document.getElementById('r-days-v').textContent = days+' days';
+  document.getElementById('r-new-v').textContent = newD+' mi';
+  document.getElementById('r-sal-v').textContent = '$'+Math.round(sal).toLocaleString();
+  document.getElementById('r-col-v').textContent = col;
+  document.getElementById('r-col-new-v').textContent = colNew;
+
+  const extraMilesYr = (newD-cur)*2*days*50;
+  const commuteCostMo = Math.round(extraMilesYr*0.21/12);
+  const timeHrsYr = Math.round((newD-cur)*2*days*50/60);
+  const colDelta = Math.round((colNew/col-1)*100);
+  const colCostYr = Math.round(216000*(colNew/col-1)); // assume $18K/mo expenses
+  const netBenefit = Math.round(sal - colCostYr - commuteCostMo*12);
+
+  document.getElementById('reloc-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Extra commute $/mo</div><div class="metric-value red">${fmt(commuteCostMo)}</div></div>
+    <div class="metric"><div class="metric-label">Extra commute hrs/yr</div><div class="metric-value amber">${timeHrsYr}</div></div>
+    <div class="metric"><div class="metric-label">COL delta</div><div class="metric-value ${colNew>col?'red':'green'}">${colDelta>0?'+':''}${colDelta}%</div></div>
+    <div class="metric"><div class="metric-label">Salary increase</div><div class="metric-value green">+${fmt(sal)}</div><div class="metric-sub">/yr</div></div>
+    <div class="metric"><div class="metric-label">Net benefit/yr</div><div class="metric-value ${netBenefit>0?'green':'red'}">${netBenefit>0?'+':''}${fmt(netBenefit)}</div></div>
+  `;
+
+  const recommend = netBenefit > 25000 ? 'relocate' : 'stay';
+  document.getElementById('reloc-analysis-box').innerHTML = `
+    <div class="card-title"><span class="dot"></span> Analysis</div>
+    <div class="verdict ${recommend==='stay'?'verdict-yes':'verdict-maybe'}">
+      <strong>${recommend==='stay'?'Recommendation: Stay in Folsom':'Relocating could make sense — but check your assumptions'}</strong><br><br>
+      ${recommend==='stay' 
+        ? `With a ${colDelta}% higher cost of living and ${fmt(colCostYr)}/yr in additional lifestyle expenses, the salary increase of ${fmt(sal)} doesn't clear the bar. Staying in Folsom with the Folsom/EDH acreage strategy is likely the stronger 5-year wealth play — especially with the rental property cash flow and foothill appreciation trajectory.`
+        : `The numbers show a potential net benefit of ${fmt(netBenefit)}/yr after accounting for COL delta and commute costs. However, factor in: selling or managing the Folsom rental remotely, kids' school and social disruption, Bay Area real estate prices (2× Sacramento), and whether the role has remote/hybrid flexibility.`}
+    </div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-top:8px">
+      <strong style="color:var(--text)">Key question:</strong> Does the new role offer remote or hybrid flexibility? If the Intel/Intuit Folsom role transitions to 2–3 days/week remote, the calculus changes entirely — you could negotiate raises without relocating. With 4 kids in Folsom schools and a rental property here, the activation energy to move is high. The remote DevOps / senior infrastructure market is strong right now at $180K–$240K fully remote — worth exploring before accepting a relocation offer.
+    </div>
+  `;
+}
+
+// ─── ACTION PLAN ─────────────────────────────────
+function buildActionPlan() {
+  const imm = [
+    '<strong>Get pre-approval specifying FHA conforming limit</strong> for El Dorado County (~$763,600 for 2025). Confirm with lender whether your HELOC on Tyrell affects DTI calculation for the new loan.',
+    '<strong>Contact Folsom STR licensing</strong> to confirm 105 Tyrell Ct license status and whether it remains valid when you\'re no longer the owner-occupant. You\'ll need landlord registration.',
+    '<strong>Pull credit and full DTI picture</strong> — understand exactly what "over-leveraged" means in your lender\'s model so you can engineer around it (rate buydown, larger down, or co-borrower structure).',
+    '<strong>Interview 2 CPAs with RE investor specialty</strong> — specifically ask about REPS qualification with a W-2 job, cost seg timing, and how your inactive nursing C-Corp interacts with passive real estate losses.',
+    '<strong>Define your target property profile</strong>: 4+ bed/3+ bath, 2+ acres, AR-2 or RE zoning, within 25 miles of Folsom, under $850K, moderate or low fire risk. Set Zillow alerts today.'
+  ];
+  const dd = [
+    '<strong>Parcel split feasibility</strong>: Call El Dorado or Sacramento County Planning before making any offer. Ask about minimum parcel size, agricultural preserve status, easements, and fire setback requirements.',
+    '<strong>Insurance availability</strong>: Get a quote on any serious property BEFORE making an offer — especially moderate/high fire risk properties. Many carriers have pulled out of foothill zip codes.',
+    '<strong>Preliminary title report</strong>: Order early on any finalist property. Look for liens, easements, abatement orders, encroachments.',
+    '<strong>Contractor walk-through</strong>: Any property that\'s not turnkey needs a contractor before you write an offer. Get a budget range — fixer scopes in this market run $60K–$180K.',
+    '<strong>APN check</strong>: Pull the Assessor\'s Parcel Number on county website — confirms zoning, lot size, permit history, and existing liens. Takes 5 minutes.',
+    '<strong>AirDNA or Rabbu STR comp check</strong>: For any STR candidate, verify actual occupancy and ADR within 5 miles. Don\'t rely on Airbnb listing counts alone.',
+    '<strong>School district boundary verification</strong>: Check El Dorado Unified vs Folsom Cordova USD boundary maps for each serious address before committing.'
+  ];
+  const fin = [
+    '<strong>HELOC on 105 Tyrell Ct</strong>: If equity is $200K+, a $75K–$100K HELOC at ~8.5% gives you down payment capital without liquidating retirement. This affects DTI so model it carefully.',
+    '<strong>Retirement account loan</strong>: $50K max from 401k — confirm repayment terms (typically 5 years via payroll deduction). Know what happens if you change employers.',
+    '<strong>LLC business credit</strong>: Keep separate from personal credit and use strictly for renovation/rehab costs. Commingling kills the liability protection.',
+    '<strong>Fundrise liquidity</strong>: Check your specific account for redemption windows — typically quarterly with a 60-day window. Don\'t plan a fast close around this.',
+    '<strong>Structure Folsom lease carefully</strong>: New tenant should start within 30–45 days of your move date. A gap in rental income is a real cash flow risk when carrying two mortgages.',
+    '<strong>If price > FHA conforming limit</strong>: Pivot to conventional 5% or 10% down with PMI, or negotiate seller concessions to reduce effective purchase price. Also worth checking if seller will carry a small second.'
+  ];
+
+  const render = (items, id) => {
+    document.getElementById(id).innerHTML = items.map((t,i)=>`
+      <div class="step"><div class="step-n">${i+1}</div><div class="step-txt">${t}</div></div>`).join('');
+  };
+  render(imm,'steps-immediate');
+  render(dd,'steps-dd');
+  render(fin,'steps-finance');
+}
+
+// ─── EXPORT ──────────────────────────────────────
+function exportData() {
+  alert('Export feature: In a hosted version, this would generate a full PDF report of your analysis. For now, use Ctrl+P / Cmd+P and print to PDF from your browser.');
+}
+
+// ─── INIT ────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadProfile();
+  loadApiKey();
+  document.getElementById('reps-date').value = new Date().toISOString().split('T')[0];
+  runAnalysis();
+});
+</script>
+</body>
+</html>
